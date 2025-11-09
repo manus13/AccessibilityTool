@@ -1,0 +1,39 @@
+{
+  "image-alt": {
+    "wcag_id": "1.1.1",
+    "title": "Non-text Content",
+    "level": "A",
+    "description": "Images must have alternate text to provide equivalent information to screen reader users."
+  },
+  "color-contrast": {
+    "wcag_id": "1.4.3",
+    "title": "Contrast (Minimum)",
+    "level": "AA",
+    "description": "Text must have sufficient contrast against the background to be readable by users with visual impairments."
+  },
+  "label": {
+    "wcag_id": "1.3.1",
+    "title": "Info and Relationships",
+    "level": "A",
+    "description": "Form fields must have associated labels to communicate their purpose."
+  },
+  "heading-order": {
+    "wcag_id": "2.4.6",
+    "title": "Headings and Labels",
+    "level": "AA",
+    "description": "Headings must follow a logical order to assist with screen reader navigation."
+  },
+  "link-name": {
+    "wcag_id": "2.4.4",
+    "title": "Link Purpose (In Context)",
+    "level": "A",
+    "description": "Link text must be meaningful so users understand what they do."
+  },
+  "weak-label-text": {
+  "wcag_id": "2.4.4",
+  "title": "Link Purpose (In Context)",
+  "level": "A",
+  "description": "Avoid using ambiguous text like 'click here', 'submit', 'ok', etc."
+  }
+
+}

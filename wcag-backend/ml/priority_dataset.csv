@@ -1,0 +1,11 @@
+rule_id,severity,wcag_level,node_count,priority_score
+image-alt,critical,A,2,10
+label,critical,A,3,8
+heading-order,moderate,,1,5
+landmark-one-main,moderate,,1,4
+region,moderate,,5,7
+color-contrast,serious,AA,4,6
+focus-order,critical,AA,2,9
+html-has-lang,minor,,1,2
+button-name,serious,A,2,6
+document-title,minor,,1,1
