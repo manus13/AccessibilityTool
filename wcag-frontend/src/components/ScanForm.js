@@ -1,25 +1,32 @@
-import React, { useState } from 'react';
+// ScanForm.js
+import React, { useState } from "react";
 
-const ScanForm = ({ onScan }) => {
-  const [url, setUrl] = useState('');
+function ScanForm({ onScan, loading }) {
+  const [url, setUrl] = useState("http://127.0.0.1:8080/broken-form.html");
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (url) onScan(url);
+    if (!onScan) {
+      console.error("onScan prop not provided to ScanForm");
+      return;
+    }
+    if (!url.trim()) return;
+    onScan(url.trim());
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ marginBottom: '20px' }}>
+    <form onSubmit={handleSubmit} style={{ marginBottom: "1rem" }}>
       <input
-        type="text"
+        style={{ width: "80%", padding: "4px" }}
         value={url}
         onChange={(e) => setUrl(e.target.value)}
-        placeholder="Enter URL (e.g. http://localhost:8080/page.html)"
-        style={{ width: '70%', padding: '10px' }}
+        placeholder="Enter page URL to scan"
       />
-      <button type="submit" style={{ padding: '10px 20px' }}>Scan</button>
+      <button type="submit" disabled={loading} style={{ padding: "4px 12px" }}>
+        {loading ? "Scanning..." : "Scan"}
+      </button>
     </form>
   );
-};
+}
 
 export default ScanForm;

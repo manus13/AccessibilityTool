@@ -129,6 +129,7 @@ const fs = require("fs");
 const { generateAltText } = require("./altTextGenerator");
 const { suggestBetterLabel } = require("./smartLabelSuggester");
 const { predictPriority } = require("./mlModel");
+const { simulateAssistiveExperience } = require("./simulateAssistiveExperience");
 
 function extractLevelFromTags(tags = []) {
   if (tags.includes("wcag2a")) return "A";
@@ -174,6 +175,7 @@ exports.scan = async (targetUrl) => {
     const violations = result.violations || [];
 
     console.log(`[SCAN] ${violations.length} violations found.`);
+    //simulationResults.logFilePath = logFilePath;
 
     for (const violation of violations) {
       console.log(`[SCAN] Processing rule: ${violation.id}`);
@@ -220,7 +222,7 @@ exports.scan = async (targetUrl) => {
       }
 
       // 🔹 ML-based priority (per violation, not per node)
-    //   try {
+      //   try {
       //     const predictedScore = await predictPriority({
       //       rule_id: violation.id,
       //       severity: violation.impact || "",
@@ -240,11 +242,14 @@ exports.scan = async (targetUrl) => {
       // }
       // ✅ ML-based prioritization with fallback
       try {
+        const wcagLevel = extractLevelFromTags(violation.tags);
+
         const predictedScore = await predictPriority({
           rule_id: violation.id,
-          severity: violation.impact || "",
-          wcag_level: extractLevelFromTags(violation.tags),
+          severity: violation.impact || "moderate",
+          wcag_level: wcagLevel || "A",
           node_count: violation.nodes?.length || 1
+
         });
 
         if (!isNaN(predictedScore) && predictedScore > 0) {
@@ -265,12 +270,57 @@ exports.scan = async (targetUrl) => {
         // Simple heuristic formula
         violation.priority_score = severityScore * 3 + Math.min(nodeCount, 5);
         console.log(`[Fallback] Heuristic Priority for ${violation.id}: ${violation.priority_score}`);
-      }}
+      }
 
 
-      violations.sort((a, b) => b.priority_score - a.priority_score);
-      console.log("[SCAN] Violations processed with enrichment and prioritization.");
-      return result;
+    }
+    // ---------------------------------------------------------
+    // 🔹 Assistive Simulation (NVDA-like keyboard navigation)
+    // ---------------------------------------------------------
+    const pageHtml = await page.content();
+    const simulationResults = simulateAssistiveExperience(pageHtml);
+
+    // ---------- WRITE SIMULATION LOG FILE ----------
+    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+    const logFilePath = `./logs/simulation-${timestamp}.txt`;
+
+    let logContent = `Assistive Technology Simulation Log\n`;
+    logContent += `Target URL: ${targetUrl}\n`;
+    logContent += `Timestamp: ${timestamp}\n\n`;
+
+    logContent += `Keyboard Flow:\n`;
+    simulationResults.keyboardFlow.forEach((line) => {
+      logContent += `  ${line}\n`;
+    });
+
+    logContent += `\nWarnings:\n`;
+    if (simulationResults.warnings.length === 0) {
+      logContent += `  None\n`;
+    } else {
+      simulationResults.warnings.forEach((warn) => {
+        logContent += `  ⚠️ ${warn}\n`;
+      });
+    }
+
+    logContent += `\nSummary:\n`;
+    logContent += `  Focusable elements: ${simulationResults.summary.focusableElements}\n`;
+    logContent += `  Warnings: ${simulationResults.summary.warnings}\n`;
+    logContent += `  Skip link found: ${simulationResults.summary.skipLinksFound}\n`;
+
+    fs.writeFileSync(logFilePath, logContent, "utf-8");
+
+    simulationResults.logFilePath = `/logs/${logFilePath.split("/").pop()}`;
+
+    // Attach simulation results to output
+    result.simulation = simulationResults;
+
+    // ---------------------------------------------------------
+
+    // 🔹 Sort violations by priority score
+    violations.sort((a, b) => b.priority_score - a.priority_score);
+
+    console.log("[SCAN] Violations processed with enrichment and prioritization.");
+    return result;
   } finally {
     await browser.close().catch(() => {});
   }

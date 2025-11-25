@@ -1,18 +1,13 @@
-// Combined Frontend + Backend Hook for Displaying AI Suggestions
-
-
-// FRONTEND - ViolationTable.js
+// ViolationTable.js
 import React from "react";
 
-
 const ViolationTable = ({ violations }) => {
-  if (!Array.isArray(violations) || violations.length === 0) {
+  if (!violations || violations.length === 0) {
     return <p>No violations found.</p>;
   }
 
-
   return (
-    <table border="1" cellPadding="10" cellSpacing="0">
+    <table border="1" cellPadding="8" cellSpacing="0" style={{ width: "100%" }}>
       <thead>
         <tr>
           <th>Rule</th>
@@ -25,8 +20,8 @@ const ViolationTable = ({ violations }) => {
         </tr>
       </thead>
       <tbody>
-        {violations.map((v, index) => (
-          <tr key={index}>
+        {violations.map((v, idx) => (
+          <tr key={idx}>
             <td>{v.title}</td>
             <td>{v.wcag_id || "-"}</td>
             <td>{v.level || "-"}</td>
@@ -35,36 +30,28 @@ const ViolationTable = ({ violations }) => {
             <td>
               <ul>
                 {(v.affected_elements || []).map((el, i) => (
-                  <li key={i}><code>{el}</code></li>
+                  <li key={i}>
+                    <code>{el}</code>
+                    {v.rule_id === "image-alt" && v.suggested_alt && (
+                      <div style={{ color: "green", fontStyle: "italic" }}>
+                        Suggested Alt: "{v.suggested_alt}"
+                      </div>
+                    )}
+                    {v.rule_id === "label" && v.suggested_label && (
+                      <div style={{ color: "green", fontStyle: "italic" }}>
+                        Suggested Label: "{v.suggested_label}"
+                      </div>
+                    )}
+                  </li>
                 ))}
               </ul>
-              {v.suggested_alt && (
-                <div style={{ color: "green", fontStyle: "italic", marginTop: "6px" }}>
-                  Suggested Alt: "{v.suggested_alt}"
-                </div>
-              )}
-              {v.suggested_label && (
-                <div
-                  style={{
-                    marginTop: "4px",
-                    fontStyle: "italic",
-                    color: "blue",
-                  }}
-                >
-                  Suggested Label: "{v.suggested_label}"
-                </div>
-              )}
-
             </td>
-            <td>
-              <strong>{v.priority_score?.toFixed(2)}</strong> {/* ✅ Priority shown */}
-            </td>
+            <td>{v.priority_score ?? "-"}</td>
           </tr>
         ))}
       </tbody>
     </table>
   );
 };
-
 
 export default ViolationTable;
